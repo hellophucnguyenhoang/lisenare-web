@@ -403,7 +403,12 @@ export default function RetrievalPage({
       });
       qc.invalidateQueries({ queryKey: ["brick-memories"] });
       qc.invalidateQueries({ queryKey: ["stats"] });
-      qc.invalidateQueries({ queryKey: ["bricks"] });
+      // Invalidate brick list caches (infinite list, exists checks) but NOT
+      // "retrieval-next" — that is explicitly controlled by handleNext()
+      // via refetch() or invalidateQueries. Invalidating the root ["bricks"]
+      // key would cause a redundant double-fetch of the next brick.
+      qc.invalidateQueries({ queryKey: ["bricks", "infinite"] });
+      qc.invalidateQueries({ queryKey: ["bricks", "exists"] });
       await handleNext();
     } catch (err) {
       console.error("Failed to submit review:", err);

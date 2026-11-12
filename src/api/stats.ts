@@ -10,7 +10,7 @@ export interface LearningCardStats {
 }
 
 export interface GetLearningStatsParams {
-  tz_name?: string;
+  tz?: string;
   days?: number | null;
 }
 
@@ -27,7 +27,7 @@ export interface LearningTimeSeries {
 
 export interface GetLearningTimeseriesParams {
   metric?: string;
-  tz_name?: string;
+  tz?: string;
   days?: number | null;
 }
 
@@ -36,10 +36,10 @@ export async function getLearningStats(
 ): Promise<LearningCardStats> {
   const q = new URLSearchParams();
   const tz =
-    params?.tz_name ||
+    params?.tz ||
     Intl.DateTimeFormat().resolvedOptions().timeZone ||
     "Asia/Ho_Chi_Minh";
-  if (tz) q.set("tz_name", tz);
+  if (tz) q.set("tz", tz);
   if (params?.days !== undefined && params?.days !== null) {
     q.set("days", String(params.days));
   }
@@ -55,10 +55,10 @@ export async function getLearningTimeseries(
 ): Promise<LearningTimeSeries> {
   const q = new URLSearchParams();
   const tz =
-    params?.tz_name ||
+    params?.tz ||
     Intl.DateTimeFormat().resolvedOptions().timeZone ||
     "Asia/Ho_Chi_Minh";
-  if (tz) q.set("tz_name", tz);
+  if (tz) q.set("tz", tz);
   if (params?.metric) q.set("metric", params.metric);
   if (params?.days !== undefined && params?.days !== null) {
     q.set("days", String(params.days));
