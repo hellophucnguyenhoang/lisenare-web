@@ -19,8 +19,9 @@ import RetrievalFlashcard from "@/components/retrieval/RetrievalFlashcard";
 import RetrievalInputSection from "@/components/retrieval/RetrievalInputSection";
 import RetrievalEvaluationModal from "@/components/retrieval/RetrievalEvaluationModal";
 import RetrievalInstructionsPage from "@/components/retrieval/RetrievalInstructionsPage";
+import RetrievalChatModal from "@/components/retrieval/RetrievalChatModal";
 import ReportBrickModal from "@/components/bricks/ReportBrickModal";
-import { Plus } from "lucide-react";
+import { Plus, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { type Brick, type AuthMode } from "@/types";
 import { useLearnerMe } from "@/hooks/useLearner";
@@ -116,6 +117,7 @@ export default function RetrievalPage({
   const [learnerAudioUrl, setLearnerAudioUrl] = useState<string | null>(null);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const skipBrickMutation = useSkipBrick();
 
   const [evaluationResult, setEvaluationResult] = useState<{
@@ -490,6 +492,24 @@ export default function RetrievalPage({
             <span>Add brick</span>
           </button>
         )}
+
+        {/* Subtle Chat Assistant button */}
+        <button
+          type="button"
+          id="btn-retrieval-chat-empty"
+          onClick={() => setIsChatOpen(true)}
+          className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-30 p-2.5 sm:px-3 sm:py-2 bg-surface-container-lowest/90 hover:bg-surface-container border border-outline-variant/60 hover:border-primary/50 rounded-full shadow-md hover:shadow-lg text-outline hover:text-primary transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer backdrop-blur-xs select-none"
+          title="Ask AI a question"
+          aria-label="Ask AI a question"
+        >
+          <MessageCircle className="w-4 h-4 text-primary" />
+          <span className="text-xs font-semibold text-on-surface">Ask AI</span>
+        </button>
+
+        <RetrievalChatModal
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+        />
       </div>
     );
   }
@@ -605,6 +625,26 @@ export default function RetrievalPage({
           onClose={() => setIsReportModalOpen(false)}
         />
       )}
+
+      {/* Subtle Chat Assistant button */}
+      <button
+        type="button"
+        id="btn-retrieval-chat"
+        onClick={() => setIsChatOpen(true)}
+        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-30 p-2.5 sm:px-3 sm:py-2 bg-surface-container-lowest/90 hover:bg-surface-container border border-outline-variant/60 hover:border-primary/50 rounded-full shadow-md hover:shadow-lg text-outline hover:text-primary transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer backdrop-blur-xs select-none"
+        title="Ask AI a question"
+        aria-label="Ask AI a question"
+      >
+        <MessageCircle className="w-4 h-4 text-primary" />
+        <span className="text-xs font-semibold text-on-surface">Ask AI</span>
+      </button>
+
+      {/* Chat assistant modal */}
+      <RetrievalChatModal
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        currentBrickText={activeBrick?.targetText}
+      />
     </div>
   );
 }

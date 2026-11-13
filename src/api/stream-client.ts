@@ -4,9 +4,10 @@ export const streamChat = async (
   chatSessionId: string,
   question: string,
   onChunk: (chunk: string) => void,
+  signal?: AbortSignal,
 ) => {
-  console.log(`learnerQuestion:${question}`);
-  const response = await fetch(`${API_BASE_URL}/chat`, {
+  const base = API_BASE_URL ?? "";
+  const response = await fetch(`${base}/chat`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -16,17 +17,33 @@ export const streamChat = async (
       learner_question: question,
     }),
     credentials: "include",
+    signal,
   });
 
-  if (!response.ok) throw new Error("Streaming failed");
+  if (!response.ok) {
+    let errMsg = `Request failed (${response.status})`;
+    try {
+      const errJson = await response.json();
+      errMsg = errJson.detail || errJson.message || errMsg;
+    } catch {
+      // ignore JSON parse error
+    }
+    throw new Error(errMsg);
+  }
 
   const reader = response.body?.getReader();
+  if (!reader) {
+    const text = await response.text();
+    onChunk(text);
+    return;
+  }
+
   const decoder = new TextDecoder();
   while (true) {
-    const { done, value } = await reader!.read();
+    const { done, value } = await reader.read();
     if (done) break;
 
-    const chunkValue = decoder.decode(value);
+    const chunkValue = decoder.decode(value, { stream: true });
     onChunk(chunkValue);
   }
 };

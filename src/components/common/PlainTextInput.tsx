@@ -83,9 +83,10 @@ export default function PlainTextInput({
 
   return (
     <div
-      className={`relative cursor-text select-text flex items-center min-w-0 max-w-full ${containerClasses} ${
+      className={`relative cursor-text select-text flex items-center min-w-0 max-w-full text-left ${containerClasses} ${
         disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""
       }`}
+      style={{ textAlign: "left" }}
       onClick={(e) => {
         if (ref.current) {
           if (document.activeElement !== ref.current) {
@@ -104,9 +105,15 @@ export default function PlainTextInput({
         }
       }}
     >
-      <div className="relative w-full flex items-center min-w-0 overflow-hidden">
+      <div
+        className="relative w-full grid grid-cols-1 grid-rows-1 items-center min-w-0 overflow-hidden text-left"
+        style={{ textAlign: "left" }}
+      >
         {!value && placeholder && (
-          <span className="absolute inset-y-0 left-0 flex items-center pointer-events-none text-on-surface-variant/40 truncate select-none w-full leading-normal">
+          <span
+            className="col-start-1 row-start-1 flex items-center pointer-events-none text-on-surface-variant/40 truncate select-none w-full leading-normal text-left"
+            style={{ textAlign: "left" }}
+          >
             {placeholder}
           </span>
         )}
@@ -123,7 +130,8 @@ export default function PlainTextInput({
           onBlur={onBlur}
           onCompositionStart={handleCompositionStart}
           onCompositionEnd={handleCompositionEnd}
-          className="w-full outline-none bg-transparent select-text whitespace-nowrap overflow-x-auto leading-normal py-0.5 scroll-mt-28 sm:scroll-mt-36 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none"
+          style={{ textAlign: "left" }}
+          className="col-start-1 row-start-1 w-full outline-none bg-transparent select-text whitespace-nowrap overflow-x-auto leading-normal py-0.5 scroll-mt-28 sm:scroll-mt-36 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none text-left"
         />
       </div>
     </div>
