@@ -179,6 +179,9 @@ export default function ListeningRetrievalModal({
       .catch(() => setIsPlaying(false));
   }, []);
 
+  // Track the index we're waiting to play after a fetch completes
+  const pendingNextIndexRef = useRef<number | null>(null);
+
   // Move next
   const handleNext = useCallback(() => {
     clearTimer();
@@ -188,18 +191,22 @@ export default function ListeningRetrievalModal({
       const nextBrick = rawItems[order[nextIdx]];
       if (nextBrick) playAudio(nextBrick);
     } else if (hasNextPage && !isFetchingNextPage) {
+      const nextIdx = currentIndex + 1;
+      pendingNextIndexRef.current = nextIdx;
       void fetchNextPage().then((res) => {
-        const total = res.data?.pages.flatMap((p) => p.items).length ?? 0;
-        if (total > rawItems.length) {
-          const nextIdx = currentIndex + 1;
+        const newItems = res.data?.pages.flatMap((p) => p.items) ?? [];
+        if (newItems.length > rawItems.length) {
+          // The new brick is at nextIdx in the freshly-fetched list.
+          // We store the target index; the effect below will fire it once
+          // rawItems updates and order is extended.
           setCurrentIndex(nextIdx);
-          const nextBrick = rawItems[order[nextIdx]];
-          if (nextBrick) playAudio(nextBrick);
         } else if (autoPlayAgain && rawItems.length > 0) {
+          pendingNextIndexRef.current = null;
           setCurrentIndex(0);
           const firstBrick = rawItems[order[0]];
           if (firstBrick) playAudio(firstBrick);
         } else {
+          pendingNextIndexRef.current = null;
           setIsPlaying(false);
           setIsFinishedSession(true);
         }
@@ -223,6 +230,17 @@ export default function ListeningRetrievalModal({
     autoPlayAgain,
     playAudio,
   ]);
+
+  // After a page fetch, once rawItems & order have both updated, play the pending brick
+  useEffect(() => {
+    const pending = pendingNextIndexRef.current;
+    if (pending === null) return;
+    if (order.length <= pending) return; // order not yet extended
+    const brick = rawItems[order[pending]];
+    if (!brick) return;
+    pendingNextIndexRef.current = null;
+    playAudio(brick);
+  }, [order, rawItems, playAudio]);
 
   const handlePrevious = useCallback(() => {
     clearTimer();
@@ -733,7 +751,7 @@ export default function ListeningRetrievalModal({
               }
               aria-label={autoplay ? "Turn off autoplay" : "Turn on autoplay"}
             >
-              {autoplay ? (
+              {autoplay && isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
               ) : (
                 <Play className="w-5 h-5 fill-current ml-0.5" />
